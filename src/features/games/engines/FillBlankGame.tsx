@@ -36,14 +36,15 @@ export function FillBlankGame({ questions, onComplete }: Props) {
 
   return (
     <div className="max-w-xl mx-auto">
-      <div className="flex items-center justify-between text-sm text-gray-400 mb-2">
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-2">
         <span>Question {index + 1}/{questions.length}</span>
-        <span>Score: {score}</span>
+        <span className="font-bold text-indigo-300">Score: {score}</span>
       </div>
-      <div className="h-1.5 bg-gray-100 rounded-full mb-6">
-        <div
-          className="h-full bg-blue-500 rounded-full transition-all duration-300"
-          style={{ width: `${((index + 1) / questions.length) * 100}%` }}
+      <div className="h-2 bg-white/5 rounded-full mb-6">
+        <motion.div
+          className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+          animate={{ width: `${((index + 1) / questions.length) * 100}%` }}
+          transition={{ duration: 0.4 }}
         />
       </div>
 
@@ -55,13 +56,13 @@ export function FillBlankGame({ questions, onComplete }: Props) {
           exit={{ opacity: 0, x: -30 }}
           transition={{ duration: 0.25 }}
         >
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-4">
-            <p className="text-lg font-medium text-gray-900 leading-relaxed">
+          <div className="glass-card p-6 mb-4">
+            <p className="text-lg font-semibold text-white leading-relaxed">
               {q.prompt.split('___').map((part, i, arr) => (
                 <span key={i}>
                   {part}
                   {i < arr.length - 1 && (
-                    <span className="inline-block mx-1 border-b-2 border-blue-400 min-w-[80px]">
+                    <span className="inline-block mx-1 border-b-2 border-indigo-400 min-w-[80px]">
                       &nbsp;
                     </span>
                   )}
@@ -79,25 +80,25 @@ export function FillBlankGame({ questions, onComplete }: Props) {
               placeholder="Type your answer..."
               disabled={feedback !== null}
               autoFocus
-              className={`flex-1 px-4 py-3 rounded-xl border text-sm font-medium transition-colors outline-none ${
+              className={`flex-1 px-5 py-3.5 rounded-xl border text-sm font-medium transition-all outline-none ${
                 feedback === 'correct'
-                  ? 'border-green-400 bg-green-50 text-green-800'
+                  ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
                   : feedback === 'wrong'
-                    ? 'border-red-400 bg-red-50 text-red-800'
-                    : 'border-gray-200 focus:border-blue-400'
+                    ? 'border-red-500/50 bg-red-500/10 text-red-300'
+                    : 'border-white/10 bg-white/5 text-white placeholder-slate-500 focus:border-indigo-500/50'
               }`}
             />
             <button
               onClick={handleSubmit}
               disabled={!input.trim() || feedback !== null}
-              className="px-5 py-3 rounded-xl text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-40"
+              className="btn-primary !py-3 !px-5 text-sm disabled:opacity-30"
             >
               Check
             </button>
           </div>
 
           {feedback === 'wrong' && (
-            <p className="text-sm text-red-500">
+            <p className="text-sm text-red-400">
               Correct answer: <strong>{q.answer}</strong>
             </p>
           )}
@@ -105,9 +106,9 @@ export function FillBlankGame({ questions, onComplete }: Props) {
           {!feedback && q.hint && (
             <button
               onClick={() => setShowHint(true)}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
             >
-              {showHint ? `Hint: ${q.hint}` : 'Show hint'}
+              {showHint ? `💡 Hint: ${q.hint}` : '💡 Show hint'}
             </button>
           )}
         </motion.div>

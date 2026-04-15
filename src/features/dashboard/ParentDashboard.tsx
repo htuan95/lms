@@ -2,6 +2,7 @@ import { useAuthStore } from '@/core/store/authStore'
 import { useProgressStore } from '@/core/store/progressStore'
 import { users, exams as seedExams } from '@/core/data/seed'
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   BarChart,
   Bar,
@@ -55,128 +56,166 @@ export function ParentDashboard() {
 
   const examMap = new Map(seedExams.map((e) => [e.id, e]))
 
+  const stats = [
+    { label: 'Games Played', value: childGames.length, icon: '🎮', gradient: 'from-blue-500 to-cyan-500' },
+    { label: 'Exams Taken', value: childExams.length, icon: '📝', gradient: 'from-emerald-500 to-green-500' },
+    { label: 'Avg Score', value: `${avgScore}%`, icon: '⭐', gradient: 'from-purple-500 to-pink-500' },
+    { label: 'This Week', value: thisWeek.length, icon: '📅', gradient: 'from-amber-500 to-orange-500' },
+  ]
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        Parent Dashboard
-      </h1>
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-3xl font-extrabold text-white mb-8"
+      >
+        Parent <span className="bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">Dashboard</span>
+      </motion.h1>
 
       {children.length === 0 ? (
-        <p className="text-gray-400">No children linked to this account.</p>
+        <p className="text-slate-500">No children linked to this account.</p>
       ) : (
         <>
           {/* Child selector */}
-          <div className="mb-6">
-            <label className="text-sm font-medium text-gray-700 mr-2">
-              Viewing:
-            </label>
-            <select
-              value={selectedChild}
-              onChange={(e) => setSelectedChild(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-            >
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mb-8 flex items-center gap-3"
+          >
+            <span className="text-sm font-medium text-slate-400">Viewing:</span>
+            <div className="flex gap-2">
               {children.map((child) => (
-                <option key={child.id} value={child.id}>
+                <button
+                  key={child.id}
+                  onClick={() => setSelectedChild(child.id)}
+                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                    selectedChild === child.id
+                      ? 'bg-emerald-500/20 text-emerald-300 shadow-sm shadow-emerald-500/10'
+                      : 'text-slate-400 bg-white/5 hover:bg-white/8'
+                  }`}
+                >
                   {child.name}
-                </option>
+                </button>
               ))}
-            </select>
-          </div>
+            </div>
+          </motion.div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-              <div className="text-3xl font-bold text-blue-600">{childGames.length}</div>
-              <div className="text-sm text-gray-500 mt-1">Games Played</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-              <div className="text-3xl font-bold text-green-600">{childExams.length}</div>
-              <div className="text-sm text-gray-500 mt-1">Exams Taken</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-              <div className="text-3xl font-bold text-purple-600">{avgScore}%</div>
-              <div className="text-sm text-gray-500 mt-1">Avg Score</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-              <div className="text-3xl font-bold text-orange-600">{thisWeek.length}</div>
-              <div className="text-sm text-gray-500 mt-1">This Week</div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+          >
+            {stats.map((stat) => (
+              <div key={stat.label} className="glass-card p-5 group">
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform`}>
+                  {stat.icon}
+                </div>
+                <div className="text-3xl font-extrabold text-white">{stat.value}</div>
+                <div className="text-sm text-slate-400 mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
             {/* Weekly comparison */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Weekly Report — {childName}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+              className="glass-card p-6"
+            >
+              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span className="text-xl">📊</span> Weekly Report — {childName}
               </h2>
-              <div className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Activities this week</span>
-                  <span className="font-medium text-gray-800">{thisWeek.length}</span>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-400">Activities this week</span>
+                  <span className="font-bold text-white text-lg">{thisWeek.length}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Activities last week</span>
-                  <span className="font-medium text-gray-800">{lastWeek.length}</span>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-400">Activities last week</span>
+                  <span className="font-bold text-white text-lg">{lastWeek.length}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Trend</span>
+                <div className="h-px bg-white/5" />
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-slate-400">Trend</span>
                   <span
-                    className={`font-medium ${
+                    className={`font-bold text-lg ${
                       thisWeek.length > lastWeek.length
-                        ? 'text-green-600'
+                        ? 'text-emerald-400'
                         : thisWeek.length < lastWeek.length
-                          ? 'text-red-500'
-                          : 'text-gray-500'
+                          ? 'text-red-400'
+                          : 'text-slate-400'
                     }`}
                   >
                     {thisWeek.length > lastWeek.length
-                      ? `+${thisWeek.length - lastWeek.length} more`
+                      ? `↑ +${thisWeek.length - lastWeek.length}`
                       : thisWeek.length < lastWeek.length
-                        ? `${lastWeek.length - thisWeek.length} fewer`
-                        : 'Same'}
+                        ? `↓ ${lastWeek.length - thisWeek.length}`
+                        : '→ Same'}
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Score chart */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Exam Scores
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="glass-card p-6"
+            >
+              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span className="text-xl">📈</span> Exam Scores
               </h2>
               {chartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={chartData}>
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                    <Tooltip formatter={(v) => [`${v}%`, 'Score']} />
-                    <Bar dataKey="score" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                    <Tooltip formatter={(v) => [`${v}%`, 'Score']} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                    <defs>
+                      <linearGradient id="parentBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#34d399" />
+                        <stop offset="100%" stopColor="#10b981" />
+                      </linearGradient>
+                    </defs>
+                    <Bar dataKey="score" fill="url(#parentBarGrad)" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-gray-400 text-sm py-8 text-center">
+                <p className="text-slate-500 text-sm py-8 text-center">
                   No exam data yet.
                 </p>
               )}
-            </div>
+            </motion.div>
           </div>
 
           {/* Exam history table */}
-          <div className="mt-6 bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Exam History
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="mt-6 glass-card p-6"
+          >
+            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <span className="text-xl">📋</span> Exam History
             </h2>
             {childExams.length === 0 ? (
-              <p className="text-gray-400 text-sm">No exams taken yet.</p>
+              <p className="text-slate-500 text-sm">No exams taken yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-gray-400 border-b border-gray-100">
-                      <th className="pb-2 font-medium">Exam</th>
-                      <th className="pb-2 font-medium text-right">Score</th>
-                      <th className="pb-2 font-medium text-right">Result</th>
-                      <th className="pb-2 font-medium text-right">Date</th>
+                    <tr className="text-left text-slate-500 border-b border-white/5">
+                      <th className="pb-3 font-medium">Exam</th>
+                      <th className="pb-3 font-medium text-right">Score</th>
+                      <th className="pb-3 font-medium text-right">Result</th>
+                      <th className="pb-3 font-medium text-right">Date</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -187,25 +226,25 @@ export function ParentDashboard() {
                         const pct = Math.round((r.score / r.maxScore) * 100)
                         const passed = exam ? pct >= exam.passingScore : pct >= 60
                         return (
-                          <tr key={r.id} className="border-b border-gray-50">
-                            <td className="py-2.5 text-gray-700">
+                          <tr key={r.id} className="border-b border-white/3 hover:bg-white/3 transition-colors">
+                            <td className="py-3 text-slate-300">
                               {exam?.title ?? r.examId}
                             </td>
-                            <td className="py-2.5 text-right font-medium">
+                            <td className="py-3 text-right font-bold text-white">
                               {r.score}/{r.maxScore} ({pct}%)
                             </td>
-                            <td className="py-2.5 text-right">
+                            <td className="py-3 text-right">
                               <span
-                                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                                className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
                                   passed
-                                    ? 'bg-green-100 text-green-700'
-                                    : 'bg-red-100 text-red-700'
+                                    ? 'bg-emerald-500/15 text-emerald-300'
+                                    : 'bg-red-500/15 text-red-300'
                                 }`}
                               >
-                                {passed ? 'Pass' : 'Fail'}
+                                {passed ? '✓ Pass' : '✗ Fail'}
                               </span>
                             </td>
-                            <td className="py-2.5 text-right text-gray-400">
+                            <td className="py-3 text-right text-slate-500">
                               {new Date(r.completedAt).toLocaleDateString()}
                             </td>
                           </tr>
@@ -215,7 +254,7 @@ export function ParentDashboard() {
                 </table>
               </div>
             )}
-          </div>
+          </motion.div>
         </>
       )}
     </div>

@@ -31,7 +31,7 @@ function L({ children }: { children: React.ReactNode }) {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-20">
-          <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/core/store/authStore'
 import { useProgressStore } from '@/core/store/progressStore'
 import { games as seedGames, exams as seedExams } from '@/core/data/seed'
+import { motion } from 'framer-motion'
 import {
   BarChart,
   Bar,
@@ -16,6 +17,16 @@ const achievements = [
   { id: 'first-exam', label: 'First Exam', icon: '📝', check: (_g: number, e: number) => e >= 1 },
   { id: 'perfect', label: 'Perfect Score', icon: '💯', check: (_g: number, _e: number, hasPerfect: boolean) => hasPerfect },
 ]
+
+const statCards = [
+  { key: 'games', label: 'Games Played', icon: '🎮', gradient: 'from-blue-500 to-cyan-500' },
+  { key: 'exams', label: 'Exams Taken', icon: '📝', gradient: 'from-emerald-500 to-green-500' },
+  { key: 'avg', label: 'Avg Score', icon: '⭐', gradient: 'from-purple-500 to-pink-500' },
+  { key: 'total', label: 'Total Activities', icon: '🔥', gradient: 'from-amber-500 to-orange-500' },
+]
+
+const container = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } }
+const fadeUp = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4 } } }
 
 export function StudentDashboard() {
   const user = useAuthStore((s) => s.currentUser)
@@ -35,6 +46,13 @@ export function StudentDashboard() {
 
   const hasPerfect = [...myGames, ...myExams].some((r) => r.score === r.maxScore && r.maxScore > 0)
 
+  const statValues: Record<string, string> = {
+    games: String(myGames.length),
+    exams: String(myExams.length),
+    avg: `${avgScore}%`,
+    total: String(myGames.length + myExams.length),
+  }
+
   // Chart data: last 7 activities
   const allResults = [...myGames, ...myExams]
     .sort((a, b) => a.completedAt.localeCompare(b.completedAt))
@@ -50,60 +68,85 @@ export function StudentDashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        Welcome back, {user?.name}!
-      </h1>
+      {/* Welcome */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-8"
+      >
+        <h1 className="text-3xl font-extrabold text-white">
+          Welcome back, <span className="gradient-text">{user?.name}</span>! 👋
+        </h1>
+        <p className="text-slate-400 mt-1">Here's your learning progress overview</p>
+      </motion.div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <div className="text-3xl font-bold text-blue-600">{myGames.length}</div>
-          <div className="text-sm text-gray-500 mt-1">Games Played</div>
-        </div>
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <div className="text-3xl font-bold text-green-600">{myExams.length}</div>
-          <div className="text-sm text-gray-500 mt-1">Exams Taken</div>
-        </div>
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <div className="text-3xl font-bold text-purple-600">{avgScore}%</div>
-          <div className="text-sm text-gray-500 mt-1">Avg Score</div>
-        </div>
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <div className="text-3xl font-bold text-orange-600">
-            {myGames.length + myExams.length}
-          </div>
-          <div className="text-sm text-gray-500 mt-1">Total Activities</div>
-        </div>
-      </div>
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+      >
+        {statCards.map((stat) => (
+          <motion.div
+            key={stat.key}
+            variants={fadeUp}
+            className="glass-card p-5 group"
+          >
+            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform`}>
+              {stat.icon}
+            </div>
+            <div className="text-3xl font-extrabold text-white">{statValues[stat.key]}</div>
+            <div className="text-sm text-slate-400 mt-1">{stat.label}</div>
+          </motion.div>
+        ))}
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         {/* Progress Chart */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            Score Progress
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="glass-card p-6"
+        >
+          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <span className="text-xl">📈</span> Score Progress
           </h2>
           {allResults.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={allResults}>
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(value) => [`${value}%`, 'Score']}
+                  cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                 />
-                <Bar dataKey="score" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <defs>
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#818cf8" />
+                    <stop offset="100%" stopColor="#6366f1" />
+                  </linearGradient>
+                </defs>
+                <Bar dataKey="score" fill="url(#barGrad)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-gray-400 text-sm py-8 text-center">
+            <p className="text-slate-500 text-sm py-8 text-center">
               Play games or take exams to see your progress chart.
             </p>
           )}
-        </div>
+        </motion.div>
 
         {/* Achievements */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            Achievements
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="glass-card p-6"
+        >
+          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <span className="text-xl">🏆</span> Achievements
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {achievements.map((a) => {
@@ -111,41 +154,46 @@ export function StudentDashboard() {
               return (
                 <div
                   key={a.id}
-                  className={`p-3 rounded-xl border text-center ${
+                  className={`p-4 rounded-2xl border text-center transition-all duration-300 ${
                     unlocked
-                      ? 'border-yellow-300 bg-yellow-50'
-                      : 'border-gray-100 bg-gray-50 opacity-40'
+                      ? 'border-amber-500/30 bg-amber-500/10 shadow-sm shadow-amber-500/10'
+                      : 'border-white/5 bg-white/3 opacity-40'
                   }`}
                 >
-                  <div className="text-2xl">{a.icon}</div>
-                  <div className="text-xs font-medium mt-1 text-gray-700">
+                  <div className={`text-3xl ${unlocked ? 'animate-float' : ''}`} style={{ animationDuration: '4s' }}>{a.icon}</div>
+                  <div className="text-xs font-semibold mt-2 text-slate-300">
                     {a.label}
                   </div>
                 </div>
               )
             })}
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Recent Activity */}
-      <div className="mt-6 bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-          Recent Activity
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        className="mt-6 glass-card p-6"
+      >
+        <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span className="text-xl">⏱️</span> Recent Activity
         </h2>
         {myGames.length === 0 && myExams.length === 0 ? (
-          <p className="text-gray-400 text-sm">
+          <p className="text-slate-500 text-sm">
             No activity yet. Start learning!
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-400 border-b border-gray-100">
-                  <th className="pb-2 font-medium">Type</th>
-                  <th className="pb-2 font-medium">Name</th>
-                  <th className="pb-2 font-medium text-right">Score</th>
-                  <th className="pb-2 font-medium text-right">Date</th>
+                <tr className="text-left text-slate-500 border-b border-white/5">
+                  <th className="pb-3 font-medium">Type</th>
+                  <th className="pb-3 font-medium">Name</th>
+                  <th className="pb-3 font-medium text-right">Score</th>
+                  <th className="pb-3 font-medium text-right">Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -159,25 +207,25 @@ export function StudentDashboard() {
                         : examMap.get((r as typeof myExams[0]).examId)?.title ?? (r as typeof myExams[0]).examId
                     const pct = Math.round((r.score / r.maxScore) * 100)
                     return (
-                      <tr key={r.id} className="border-b border-gray-50">
-                        <td className="py-2">
+                      <tr key={r.id} className="border-b border-white/3 hover:bg-white/3 transition-colors">
+                        <td className="py-3">
                           <span
-                            className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                            className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
                               r._type === 'game'
-                                ? 'bg-blue-100 text-blue-700'
-                                : 'bg-purple-100 text-purple-700'
+                                ? 'bg-blue-500/15 text-blue-300'
+                                : 'bg-purple-500/15 text-purple-300'
                             }`}
                           >
-                            {r._type === 'game' ? 'Game' : 'Exam'}
+                            {r._type === 'game' ? '🎮 Game' : '📝 Exam'}
                           </span>
                         </td>
-                        <td className="py-2 text-gray-700">{name}</td>
-                        <td className="py-2 text-right font-medium">
-                          <span className={pct >= 70 ? 'text-green-600' : pct >= 40 ? 'text-orange-500' : 'text-red-500'}>
+                        <td className="py-3 text-slate-300">{name}</td>
+                        <td className="py-3 text-right font-bold">
+                          <span className={pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-red-400'}>
                             {pct}%
                           </span>
                         </td>
-                        <td className="py-2 text-right text-gray-400">
+                        <td className="py-3 text-right text-slate-500">
                           {new Date(r.completedAt).toLocaleDateString()}
                         </td>
                       </tr>
@@ -187,7 +235,7 @@ export function StudentDashboard() {
             </table>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   )
 }

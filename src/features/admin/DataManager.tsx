@@ -2,6 +2,7 @@ import { useContentStore } from '@/core/store/contentStore'
 import { useProgressStore } from '@/core/store/progressStore'
 import { courses as seedCourses, questions as seedQuestions, games as seedGames, exams as seedExams } from '@/core/data/seed'
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 
 export function DataManager() {
   const content = useContentStore()
@@ -25,7 +26,7 @@ export function DataManager() {
     a.download = `lms-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    setStatus('Exported successfully!')
+    setStatus('✅ Exported successfully!')
     setTimeout(() => setStatus(''), 3000)
   }
 
@@ -40,9 +41,9 @@ export function DataManager() {
         if (data.questions) content.setQuestions(data.questions)
         if (data.games) content.setGames(data.games)
         if (data.exams) content.setExams(data.exams)
-        setStatus('Imported successfully! Refresh to see changes.')
+        setStatus('✅ Imported successfully! Refresh to see changes.')
       } catch {
-        setStatus('Error: Invalid JSON file.')
+        setStatus('❌ Error: Invalid JSON file.')
       }
     }
     reader.readAsText(file)
@@ -54,58 +55,95 @@ export function DataManager() {
     content.setQuestions([])
     content.setGames([])
     content.setExams([])
-    setStatus('Reset to seed data. Refresh to see changes.')
+    setStatus('🔄 Reset to seed data. Refresh to see changes.')
     setTimeout(() => setStatus(''), 3000)
   }
 
+  const actions = [
+    { icon: '📤', title: 'Export Data', desc: 'Download all data as JSON', onClick: handleExport, gradient: 'from-blue-500 to-cyan-500' },
+    { icon: '📥', title: 'Import Data', desc: 'Upload a JSON backup file', isUpload: true, gradient: 'from-emerald-500 to-green-500' },
+    { icon: '🔄', title: 'Reset Data', desc: 'Restore to default seed data', onClick: handleReset, gradient: 'from-amber-500 to-orange-500' },
+  ]
+
+  const summaryItems = [
+    { label: 'Courses', value: content.courses.length || seedCourses.length, store: content.courses.length },
+    { label: 'Questions', value: content.questions.length || seedQuestions.length, store: content.questions.length },
+    { label: 'Games', value: content.games.length || seedGames.length, store: content.games.length },
+    { label: 'Exams', value: content.exams.length || seedExams.length, store: content.exams.length },
+    { label: 'Game Results', value: progress.gameResults.length, store: progress.gameResults.length },
+    { label: 'Exam Results', value: progress.examResults.length, store: progress.examResults.length },
+  ]
+
   return (
     <div>
-      <h1 className="text-xl font-bold text-gray-900 mb-6">Data Manager</h1>
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-2xl font-extrabold text-white mb-8"
+      >
+        💾 Data Manager
+      </motion.h1>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-        <button
-          onClick={handleExport}
-          className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-left"
-        >
-          <div className="text-2xl mb-2">📤</div>
-          <div className="font-semibold text-gray-900 text-sm">Export Data</div>
-          <div className="text-xs text-gray-500 mt-1">Download all data as JSON</div>
-        </button>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl"
+      >
+        {actions.map((action) => {
+          const content = (
+            <>
+              <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${action.gradient} flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform`}>
+                {action.icon}
+              </div>
+              <div className="font-bold text-white text-sm">{action.title}</div>
+              <div className="text-xs text-slate-400 mt-1">{action.desc}</div>
+            </>
+          )
 
-        <label className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-left cursor-pointer">
-          <div className="text-2xl mb-2">📥</div>
-          <div className="font-semibold text-gray-900 text-sm">Import Data</div>
-          <div className="text-xs text-gray-500 mt-1">Upload a JSON backup file</div>
-          <input type="file" accept=".json" onChange={handleImport} className="hidden" />
-        </label>
+          if (action.isUpload) {
+            return (
+              <label key={action.title} className="glass-card p-5 cursor-pointer group block">
+                {content}
+                <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+              </label>
+            )
+          }
 
-        <button
-          onClick={handleReset}
-          className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-left"
-        >
-          <div className="text-2xl mb-2">🔄</div>
-          <div className="font-semibold text-gray-900 text-sm">Reset Data</div>
-          <div className="text-xs text-gray-500 mt-1">Restore to default seed data</div>
-        </button>
-      </div>
+          return (
+            <button key={action.title} onClick={action.onClick} className="glass-card p-5 text-left group">
+              {content}
+            </button>
+          )
+        })}
+      </motion.div>
 
       {status && (
-        <div className="mt-4 p-3 rounded-lg bg-blue-50 text-blue-700 text-sm max-w-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-5 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm max-w-2xl"
+        >
           {status}
-        </div>
+        </motion.div>
       )}
 
-      <div className="mt-8 max-w-2xl">
-        <h2 className="text-sm font-medium text-gray-500 mb-3">Current Data Summary</h2>
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-sm text-gray-600 space-y-1">
-          <p>Courses: {content.courses.length || seedCourses.length} (store: {content.courses.length})</p>
-          <p>Questions: {content.questions.length || seedQuestions.length} (store: {content.questions.length})</p>
-          <p>Games: {content.games.length || seedGames.length} (store: {content.games.length})</p>
-          <p>Exams: {content.exams.length || seedExams.length} (store: {content.exams.length})</p>
-          <p>Game Results: {progress.gameResults.length}</p>
-          <p>Exam Results: {progress.examResults.length}</p>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="mt-8 max-w-2xl"
+      >
+        <h2 className="text-sm font-semibold text-slate-400 mb-3">Current Data Summary</h2>
+        <div className="glass-card p-5 text-sm space-y-2">
+          {summaryItems.map((item) => (
+            <div key={item.label} className="flex justify-between">
+              <span className="text-slate-400">{item.label}</span>
+              <span className="text-white font-semibold">{item.value} <span className="text-slate-500 font-normal">(store: {item.store})</span></span>
+            </div>
+          ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

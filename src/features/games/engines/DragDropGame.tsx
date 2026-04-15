@@ -20,12 +20,12 @@ function DraggableItem({ id, label, disabled }: { id: string; label: string; dis
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`px-4 py-2.5 rounded-lg border text-sm font-medium cursor-grab active:cursor-grabbing transition-all select-none ${
+      className={`px-4 py-3 rounded-xl border text-sm font-medium cursor-grab active:cursor-grabbing transition-all select-none ${
         disabled
-          ? 'bg-green-50 border-green-300 text-green-700 cursor-default'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 cursor-default'
           : isDragging
-            ? 'opacity-50 bg-blue-50 border-blue-300'
-            : 'bg-white border-gray-200 hover:border-blue-300'
+            ? 'opacity-50 bg-indigo-500/10 border-indigo-500/30'
+            : 'bg-white/5 border-white/10 text-slate-300 hover:border-indigo-500/30 hover:bg-white/8'
       }`}
     >
       {label}
@@ -38,17 +38,17 @@ function DropZone({ id, label, filled }: { id: string; label: string; filled: st
   return (
     <div
       ref={setNodeRef}
-      className={`p-4 rounded-xl border-2 border-dashed min-h-[80px] flex flex-col justify-center transition-colors ${
+      className={`p-4 rounded-xl border-2 border-dashed min-h-[80px] flex flex-col justify-center transition-all duration-300 ${
         filled
-          ? 'border-green-300 bg-green-50'
+          ? 'border-emerald-500/30 bg-emerald-500/5'
           : isOver
-            ? 'border-blue-400 bg-blue-50'
-            : 'border-gray-200 bg-gray-50'
+            ? 'border-indigo-500/50 bg-indigo-500/5'
+            : 'border-white/10 bg-white/3'
       }`}
     >
-      <div className="text-sm text-gray-600 mb-1">{label}</div>
+      <div className="text-sm text-slate-400 mb-1">{label}</div>
       {filled && (
-        <div className="text-sm font-medium text-green-700">{filled}</div>
+        <div className="text-sm font-semibold text-emerald-300">{filled}</div>
       )}
     </div>
   )
@@ -89,17 +89,17 @@ export function DragDropGame({ questions, onComplete }: Props) {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="flex items-center justify-between text-sm text-gray-400 mb-4">
-        <span>Placed: {score}/{questions.length}</span>
-        {allDone && <span className="text-green-600 font-medium">All correct!</span>}
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-4">
+        <span>Placed: <span className="font-bold text-slate-300">{score}</span>/{questions.length}</span>
+        {allDone && <span className="text-emerald-400 font-semibold">✓ All correct!</span>}
       </div>
 
       <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Draggable answers */}
           <div>
-            <h3 className="text-sm font-medium text-gray-500 mb-3">
-              Drag these answers:
+            <h3 className="text-sm font-semibold text-slate-400 mb-3">
+              🖐️ Drag these answers:
             </h3>
             <div className="space-y-2">
               {questions.map((q) => (
@@ -115,8 +115,8 @@ export function DragDropGame({ questions, onComplete }: Props) {
 
           {/* Drop zones (questions) */}
           <div>
-            <h3 className="text-sm font-medium text-gray-500 mb-3">
-              Drop to the correct question:
+            <h3 className="text-sm font-semibold text-slate-400 mb-3">
+              🎯 Drop to the correct question:
             </h3>
             <div className="space-y-3">
               {questions.map((q) => (
@@ -133,7 +133,7 @@ export function DragDropGame({ questions, onComplete }: Props) {
 
         <DragOverlay>
           {activeLabel ? (
-            <div className="px-4 py-2.5 rounded-lg border border-blue-400 bg-blue-50 text-sm font-medium shadow-lg">
+            <div className="px-4 py-3 rounded-xl border border-indigo-500/50 bg-indigo-500/10 text-sm font-medium text-indigo-200 shadow-lg shadow-indigo-500/20 backdrop-blur-sm">
               {activeLabel}
             </div>
           ) : null}

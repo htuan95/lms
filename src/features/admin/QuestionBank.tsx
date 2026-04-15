@@ -98,96 +98,100 @@ export function QuestionBank() {
     else setSelected(new Set(filtered.map((q) => q.id)))
   }
 
+  const inputClass = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-purple-500/50 transition-colors"
+  const selectClass = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-300 outline-none focus:border-purple-500/50 transition-colors"
+  const labelClass = "block text-sm font-medium text-slate-400 mb-1.5"
+
   // Form view
   if (mode === 'create' || mode === 'edit') {
     return (
       <div>
-        <button onClick={() => setMode('list')} className="text-sm text-blue-600 hover:underline mb-4">← Back</button>
-        <h1 className="text-xl font-bold text-gray-900 mb-6">{mode === 'create' ? 'Create Question' : 'Edit Question'}</h1>
+        <button onClick={() => setMode('list')} className="text-sm text-purple-400 hover:text-purple-300 transition-colors mb-4">← Back</button>
+        <h1 className="text-2xl font-extrabold text-white mb-6">{mode === 'create' ? '❓ Create Question' : '✏️ Edit Question'}</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Form */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+          <div className="glass-card p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as QuestionType })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                <option value="multiple_choice">Multiple Choice</option>
-                <option value="missing_letters">Missing Letters</option>
-                <option value="fill_blank">Fill in the Blank</option>
+              <label className={labelClass}>Type</label>
+              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as QuestionType })} className={selectClass}>
+                <option value="multiple_choice" className="bg-slate-800">Multiple Choice</option>
+                <option value="missing_letters" className="bg-slate-800">Missing Letters</option>
+                <option value="fill_blank" className="bg-slate-800">Fill in the Blank</option>
               </select>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-                <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value as Subject })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="math">Math</option>
-                  <option value="science">Science</option>
+                <label className={labelClass}>Subject</label>
+                <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value as Subject })} className={selectClass}>
+                  <option value="math" className="bg-slate-800">Math</option>
+                  <option value="science" className="bg-slate-800">Science</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
-                <select value={form.grade} onChange={(e) => setForm({ ...form, grade: Number(e.target.value) as Grade })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => <option key={g} value={g}>G{g}</option>)}
+                <label className={labelClass}>Grade</label>
+                <select value={form.grade} onChange={(e) => setForm({ ...form, grade: Number(e.target.value) as Grade })} className={selectClass}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => <option key={g} value={g} className="bg-slate-800">G{g}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Difficulty</label>
-                <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as Difficulty })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="easy">Easy</option>
-                  <option value="medium">Medium</option>
-                  <option value="hard">Hard</option>
+                <label className={labelClass}>Difficulty</label>
+                <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as Difficulty })} className={selectClass}>
+                  <option value="easy" className="bg-slate-800">Easy</option>
+                  <option value="medium" className="bg-slate-800">Medium</option>
+                  <option value="hard" className="bg-slate-800">Hard</option>
                 </select>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Topic</label>
-              <input value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <label className={labelClass}>Topic</label>
+              <input value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prompt *</label>
-              <textarea value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <label className={labelClass}>Prompt *</label>
+              <textarea value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} rows={2} className={inputClass} />
             </div>
 
             {form.type === 'multiple_choice' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Options</label>
+                <label className={labelClass}>Options</label>
                 {(form.options ?? []).map((opt, i) => (
-                  <input key={i} value={opt} onChange={(e) => { const opts = [...(form.options ?? [])]; opts[i] = e.target.value; setForm({ ...form, options: opts }) }} placeholder={`Option ${i + 1}`} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-1" />
+                  <input key={i} value={opt} onChange={(e) => { const opts = [...(form.options ?? [])]; opts[i] = e.target.value; setForm({ ...form, options: opts }) }} placeholder={`Option ${i + 1}`} className={`${inputClass} mb-1.5`} />
                 ))}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Answer *</label>
-              <input value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <label className={labelClass}>Answer *</label>
+              <input value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Hint</label>
-              <input value={form.hint ?? ''} onChange={(e) => setForm({ ...form, hint: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <label className={labelClass}>Hint</label>
+              <input value={form.hint ?? ''} onChange={(e) => setForm({ ...form, hint: e.target.value })} className={inputClass} />
             </div>
 
             <div className="flex gap-3 pt-2">
-              <button onClick={handleSave} className="px-5 py-2.5 rounded-xl text-sm font-medium bg-blue-600 text-white hover:bg-blue-700">Save</button>
-              <button onClick={() => setMode('list')} className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 text-gray-700">Cancel</button>
+              <button onClick={handleSave} className="btn-primary !py-2.5 text-sm">Save</button>
+              <button onClick={() => setMode('list')} className="btn-secondary !py-2.5 text-sm">Cancel</button>
             </div>
           </div>
 
           {/* Preview */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <h3 className="text-sm font-medium text-gray-400 mb-3">Preview</h3>
-            <div className="border border-gray-200 rounded-xl p-5">
-              <p className="text-base font-medium text-gray-900 mb-3">{form.prompt || 'Question prompt...'}</p>
+          <div className="glass-card p-6">
+            <h3 className="text-sm font-medium text-slate-500 mb-3">Preview</h3>
+            <div className="border border-white/10 rounded-xl p-5 bg-white/3">
+              <p className="text-base font-medium text-white mb-3">{form.prompt || 'Question prompt...'}</p>
               {form.type === 'multiple_choice' && (
                 <div className="space-y-2">
                   {(form.options ?? []).filter((o) => o.trim()).map((opt, i) => (
-                    <div key={i} className={`px-4 py-2.5 rounded-lg border text-sm ${opt === form.answer ? 'border-green-400 bg-green-50 text-green-700' : 'border-gray-200'}`}>
+                    <div key={i} className={`px-4 py-2.5 rounded-xl border text-sm ${opt === form.answer ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-white/5 bg-white/3 text-slate-400'}`}>
                       {opt}
                     </div>
                   ))}
                 </div>
               )}
               {form.type !== 'multiple_choice' && (
-                <div className="px-4 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-400">
+                <div className="px-4 py-2.5 rounded-xl border border-white/5 bg-white/3 text-sm text-slate-500">
                   Answer: {form.answer || '___'}
                 </div>
               )}
@@ -202,39 +206,39 @@ export function QuestionBank() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-xl font-bold text-gray-900">Question Bank</h1>
-        <button onClick={openCreate} className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700">+ New Question</button>
+        <h1 className="text-2xl font-extrabold text-white">❓ Question Bank</h1>
+        <button onClick={openCreate} className="btn-primary !py-2.5 !px-5 text-sm">+ New Question</button>
       </div>
 
-      <div className="flex flex-wrap gap-3 mb-4">
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value as QuestionType | '')} className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">All Types</option>
-          {Object.entries(typeLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      <div className="flex flex-wrap gap-3 mb-5">
+        <select value={filterType} onChange={(e) => setFilterType(e.target.value as QuestionType | '')} className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-300 outline-none">
+          <option value="" className="bg-slate-800">All Types</option>
+          {Object.entries(typeLabels).map(([k, v]) => <option key={k} value={k} className="bg-slate-800">{v}</option>)}
         </select>
-        <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value as Subject | '')} className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">All Subjects</option>
-          <option value="math">Math</option>
-          <option value="science">Science</option>
+        <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value as Subject | '')} className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-300 outline-none">
+          <option value="" className="bg-slate-800">All Subjects</option>
+          <option value="math" className="bg-slate-800">Math</option>
+          <option value="science" className="bg-slate-800">Science</option>
         </select>
-        <select value={filterDiff} onChange={(e) => setFilterDiff(e.target.value as Difficulty | '')} className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">All Difficulty</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
+        <select value={filterDiff} onChange={(e) => setFilterDiff(e.target.value as Difficulty | '')} className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-300 outline-none">
+          <option value="" className="bg-slate-800">All Difficulty</option>
+          <option value="easy" className="bg-slate-800">Easy</option>
+          <option value="medium" className="bg-slate-800">Medium</option>
+          <option value="hard" className="bg-slate-800">Hard</option>
         </select>
         {selected.size > 0 && (
-          <button onClick={handleBulkDelete} className="px-3 py-2 rounded-lg text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200">
+          <button onClick={handleBulkDelete} className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 transition-colors">
             Delete {selected.size} selected
           </button>
         )}
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="glass-card overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400 border-b border-gray-100 bg-gray-50">
+            <tr className="text-left text-slate-500 border-b border-white/5">
               <th className="px-4 py-3 w-8">
-                <input type="checkbox" checked={selected.size === filtered.length && filtered.length > 0} onChange={toggleSelectAll} className="rounded" />
+                <input type="checkbox" checked={selected.size === filtered.length && filtered.length > 0} onChange={toggleSelectAll} className="rounded accent-purple-500" />
               </th>
               <th className="px-4 py-3 font-medium">Prompt</th>
               <th className="px-4 py-3 font-medium">Type</th>
@@ -245,28 +249,28 @@ export function QuestionBank() {
           </thead>
           <tbody>
             {filtered.map((q) => (
-              <tr key={q.id} className="border-b border-gray-50 hover:bg-gray-50">
+              <tr key={q.id} className="border-b border-white/3 hover:bg-white/3 transition-colors">
                 <td className="px-4 py-3">
-                  <input type="checkbox" checked={selected.has(q.id)} onChange={() => toggleSelect(q.id)} className="rounded" />
+                  <input type="checkbox" checked={selected.has(q.id)} onChange={() => toggleSelect(q.id)} className="rounded accent-purple-500" />
                 </td>
-                <td className="px-4 py-3 text-gray-900 max-w-xs truncate">{q.prompt}</td>
+                <td className="px-4 py-3 text-white max-w-xs truncate">{q.prompt}</td>
                 <td className="px-4 py-3">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{typeLabels[q.type]}</span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${q.subject === 'math' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>{q.subject}</span>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-white/5 text-slate-400 font-medium">{typeLabels[q.type]}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${q.difficulty === 'easy' ? 'bg-green-100 text-green-700' : q.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{q.difficulty}</span>
+                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${q.subject === 'math' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300'}`}>{q.subject}</span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${q.difficulty === 'easy' ? 'bg-emerald-500/15 text-emerald-300' : q.difficulty === 'medium' ? 'bg-amber-500/15 text-amber-300' : 'bg-red-500/15 text-red-300'}`}>{q.difficulty}</span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button onClick={() => openEdit(q)} className="text-xs text-blue-600 hover:underline mr-3">Edit</button>
-                  <button onClick={() => handleDelete(q.id)} className="text-xs text-red-500 hover:underline">Delete</button>
+                  <button onClick={() => openEdit(q)} className="text-xs text-purple-400 hover:text-purple-300 mr-3 transition-colors">Edit</button>
+                  <button onClick={() => handleDelete(q.id)} className="text-xs text-red-400 hover:text-red-300 transition-colors">Delete</button>
                 </td>
               </tr>
             ))}
             {filtered.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">No questions found.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">No questions found.</td></tr>
             )}
           </tbody>
         </table>

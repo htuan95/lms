@@ -98,10 +98,10 @@ export function FlipCardGame({ questions, onComplete }: Props) {
 
   return (
     <div className="max-w-lg mx-auto">
-      <div className="flex items-center justify-between text-sm text-gray-400 mb-4">
-        <span>Moves: {moves}</span>
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-4">
+        <span>Moves: <span className="font-bold text-slate-300">{moves}</span></span>
         <span>
-          Matched: {matchCount}/{totalPairs}
+          Matched: <span className="font-bold text-emerald-400">{matchCount}</span>/{totalPairs}
         </span>
       </div>
 
@@ -113,8 +113,9 @@ export function FlipCardGame({ questions, onComplete }: Props) {
           <motion.button
             key={card.id}
             onClick={() => handleFlip(card.id)}
-            className="aspect-square rounded-xl relative"
+            className="aspect-square rounded-2xl relative"
             style={{ perspective: 600 }}
+            whileTap={{ scale: 0.95 }}
           >
             <motion.div
               animate={{ rotateY: card.flipped || card.matched ? 180 : 0 }}
@@ -124,10 +125,10 @@ export function FlipCardGame({ questions, onComplete }: Props) {
             >
               {/* Back (hidden state) */}
               <div
-                className={`absolute inset-0 rounded-xl flex items-center justify-center text-2xl font-bold ${
+                className={`absolute inset-0 rounded-2xl flex items-center justify-center text-2xl font-bold transition-all duration-300 ${
                   card.matched
-                    ? 'bg-green-100 border-2 border-green-300'
-                    : 'bg-blue-500 border-2 border-blue-600 text-white'
+                    ? 'bg-emerald-500/20 border-2 border-emerald-500/30 shadow-sm shadow-emerald-500/10'
+                    : 'bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-indigo-400/30 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30'
                 }`}
                 style={{ backfaceVisibility: 'hidden' }}
               >
@@ -135,10 +136,10 @@ export function FlipCardGame({ questions, onComplete }: Props) {
               </div>
               {/* Front (revealed) */}
               <div
-                className={`absolute inset-0 rounded-xl flex items-center justify-center p-2 text-xs font-medium text-center leading-tight ${
+                className={`absolute inset-0 rounded-2xl flex items-center justify-center p-2 text-xs font-semibold text-center leading-tight ${
                   card.matched
-                    ? 'bg-green-50 border-2 border-green-300 text-green-800'
-                    : 'bg-white border-2 border-blue-200 text-gray-800'
+                    ? 'bg-emerald-500/10 border-2 border-emerald-500/30 text-emerald-300'
+                    : 'bg-[var(--bg-card)] border-2 border-indigo-500/20 text-slate-200'
                 }`}
                 style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
               >

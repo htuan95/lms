@@ -37,14 +37,15 @@ export function QuizGame({ questions, onComplete }: Props) {
   return (
     <div className="max-w-xl mx-auto">
       {/* Progress */}
-      <div className="flex items-center justify-between text-sm text-gray-400 mb-2">
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-2">
         <span>Question {index + 1}/{questions.length}</span>
-        <span>Score: {score}</span>
+        <span className="font-bold text-indigo-300">Score: {score}</span>
       </div>
-      <div className="h-1.5 bg-gray-100 rounded-full mb-6">
-        <div
-          className="h-full bg-blue-500 rounded-full transition-all duration-300"
-          style={{ width: `${((index + 1) / questions.length) * 100}%` }}
+      <div className="h-2 bg-white/5 rounded-full mb-6">
+        <motion.div
+          className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+          animate={{ width: `${((index + 1) / questions.length) * 100}%` }}
+          transition={{ duration: 0.4 }}
         />
       </div>
 
@@ -57,34 +58,35 @@ export function QuizGame({ questions, onComplete }: Props) {
           transition={{ duration: 0.25 }}
         >
           {/* Question */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-4">
+          <div className="glass-card p-6 mb-5">
             {q.imageUrl && (
               <img
                 src={q.imageUrl}
                 alt=""
-                className="w-full h-40 object-contain rounded-lg mb-4"
+                className="w-full h-40 object-contain rounded-xl mb-4 bg-white/5 p-2"
               />
             )}
-            <p className="text-lg font-medium text-gray-900">{q.prompt}</p>
+            <p className="text-lg font-semibold text-white">{q.prompt}</p>
           </div>
 
           {/* Options */}
           <div className="space-y-3">
             {options.map((opt) => {
-              let bg = 'bg-white hover:bg-gray-50 border-gray-200'
+              let style = 'bg-white/3 border-white/5 text-slate-300 hover:border-white/15 hover:bg-white/5'
               if (selected !== null) {
-                if (opt === q.answer) bg = 'bg-green-50 border-green-400 text-green-800'
-                else if (opt === selected) bg = 'bg-red-50 border-red-400 text-red-800'
+                if (opt === q.answer) style = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                else if (opt === selected) style = 'bg-red-500/15 border-red-500/40 text-red-300'
               }
               return (
-                <button
+                <motion.button
                   key={opt}
                   onClick={() => handleSelect(opt)}
                   disabled={locked}
-                  className={`w-full text-left px-5 py-3.5 rounded-xl border text-sm font-medium transition-colors ${bg}`}
+                  whileTap={!locked ? { scale: 0.98 } : undefined}
+                  className={`w-full text-left px-5 py-4 rounded-xl border text-sm font-medium transition-all duration-300 ${style}`}
                 >
                   {opt}
-                </button>
+                </motion.button>
               )
             })}
           </div>

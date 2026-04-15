@@ -58,14 +58,14 @@ export function MatchingGame({ questions, onComplete }: Props) {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="flex items-center justify-between text-sm text-gray-400 mb-4">
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-4">
         <span>
-          Matched: {matched.size}/{questions.length}
+          Matched: <span className="font-bold text-emerald-400">{matched.size}</span>/{questions.length}
         </span>
-        <span>Score: {score}</span>
+        <span className="font-bold text-indigo-300">Score: {score}</span>
       </div>
 
-      <p className="text-sm text-gray-500 mb-4">
+      <p className="text-sm text-slate-500 mb-4">
         Click a question on the left, then click the matching answer on the right.
       </p>
 
@@ -81,14 +81,14 @@ export function MatchingGame({ questions, onComplete }: Props) {
                 key={q.id}
                 onClick={() => handleLeftClick(q.id)}
                 disabled={isMatched}
-                className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all ${
+                className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
                   isMatched
-                    ? 'bg-green-50 border-green-300 text-green-700'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                     : isWrong
-                      ? 'bg-red-50 border-red-300 text-red-700'
+                      ? 'bg-red-500/10 border-red-500/30 text-red-300'
                       : isSelected
-                        ? 'bg-blue-50 border-blue-400 text-blue-700 ring-2 ring-blue-200'
-                        : 'bg-white border-gray-200 hover:border-gray-300'
+                        ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-200 shadow-sm shadow-indigo-500/10'
+                        : 'bg-white/5 border-white/10 text-slate-300 hover:border-white/20'
                 }`}
               >
                 {q.prompt}
@@ -107,12 +107,12 @@ export function MatchingGame({ questions, onComplete }: Props) {
                 key={a.id}
                 onClick={() => handleRightClick(a.id)}
                 disabled={isMatched}
-                className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all ${
+                className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
                   isMatched
-                    ? 'bg-green-50 border-green-300 text-green-700'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                     : isWrong
-                      ? 'bg-red-50 border-red-300 text-red-700'
-                      : 'bg-white border-gray-200 hover:border-gray-300'
+                      ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                      : 'bg-white/5 border-white/10 text-slate-300 hover:border-white/20'
                 }`}
               >
                 {a.answer}
